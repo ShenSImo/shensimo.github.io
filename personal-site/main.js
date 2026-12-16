@@ -227,8 +227,9 @@
   }
 
   const toothCenter = (t) => ({
-    x: (t.x0 + t.x1) / 2 - 1,
-    y: t.top ? t.y0 + (t.y1 - t.y0) * 0.62 : t.y0 + (t.y1 - t.y0) * 0.45,
+    // aim at plain white enamel just right of the tooth's icon, so the dive lands on white
+    x: Math.round((t.x0 + t.x1) / 2) - 2 + 6.5,
+    y: t.top ? 97.5 : 128.5,
   });
   function toothCam(t) {
     const c = toothCenter(t);

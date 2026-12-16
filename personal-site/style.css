@@ -8,9 +8,9 @@ html, body {
 }
 
 body {
-  font-family: 'VT323', ui-monospace, monospace;
-  font-size: 23px;
-  line-height: 1.3;
+  font-family: 'Departure Mono', ui-monospace, monospace;
+  font-size: 16px;
+  line-height: 1.65;
   overflow: hidden;
 }
 
@@ -41,8 +41,8 @@ body {
   padding: 8px 12px;
   background: #000;
   color: #fff;
-  font-family: 'Press Start 2P', monospace;
-  font-size: 11px;
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 15px;
   text-decoration: none;
 }
 .skipnav a:focus { top: 12px; outline: 3px solid #fff; outline-offset: -6px; }
@@ -79,16 +79,17 @@ body {
 
 .kicker {
   margin: 0 0 14px;
-  font-family: 'Press Start 2P', monospace;
-  font-size: 10px;
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 14px;
   letter-spacing: .08em;
 }
 
 h2 {
   margin: 0 0 22px;
-  font-family: 'Press Start 2P', monospace;
-  font-size: clamp(20px, 4.2vw, 34px);
-  line-height: 1.3;
+  font-family: 'Pixelify Sans', monospace;
+  font-weight: 700;
+  font-size: clamp(28px, 5.4vw, 44px);
+  line-height: 1.15;
   outline: none;
 }
 
@@ -117,9 +118,10 @@ a:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
 }
 .card h3 {
   margin: 0 0 8px;
-  font-family: 'Press Start 2P', monospace;
-  font-size: 13px;
-  line-height: 1.6;
+  font-family: 'Pixelify Sans', monospace;
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.3;
 }
 .meta { opacity: .75; margin: 0 0 10px !important; }
 .card ul { padding: 0; margin: 0 0 12px; list-style: none; }
@@ -135,8 +137,9 @@ a:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
 
 /* inventory slots (skills) */
 .slot-label {
-  font-family: 'Press Start 2P', monospace;
-  font-size: 11px;
+  font-family: 'Pixelify Sans', monospace;
+  font-weight: 600;
+  font-size: 17px;
   margin: 22px 0 12px;
 }
 .slot-label:first-child { margin-top: 0; }
@@ -158,14 +161,15 @@ a:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
 /* the lab log */
 .log { list-style: none; padding: 0; margin: 0; }
 .log li { border-bottom: 2px dashed var(--ink); padding: 12px 0; }
-.log span { font-family: 'Press Start 2P', monospace; font-size: 11px; margin-right: 10px; }
+.log span { font-family: 'Pixelify Sans', monospace; font-weight: 600; font-size: 16px; margin-right: 10px; }
 .log .soon { opacity: .55; }
 
 /* buttons */
 .btn {
   display: inline-block;
-  font-family: 'Press Start 2P', monospace;
-  font-size: 11px;
+  font-family: 'Pixelify Sans', monospace;
+  font-weight: 600;
+  font-size: 16px;
   line-height: 1;
   padding: 12px 14px;
   color: var(--ink, #000);
@@ -193,8 +197,9 @@ a:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
 }
 .hop span { margin-right: 6px; }
 .tooth-link {
-  font-family: 'Press Start 2P', monospace;
-  font-size: 9px;
+  font-family: 'Pixelify Sans', monospace;
+  font-weight: 600;
+  font-size: 14px;
   padding: 7px 8px 9px;
   border: 2px solid var(--ink);
   border-radius: 0 0 8px 8px;
