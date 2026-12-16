@@ -1,6 +1,6 @@
 # 001 · Open Wide — personal site
 
-A black-and-white pixel face with its mouth open. Every tooth is a door:
+A black-and-white pixel ping-pong ball with a face, mouth wide open, bouncing on a table. Every tooth is a door:
 click one and the camera dives into it, landing in another world.
 
 | Tooth | World |

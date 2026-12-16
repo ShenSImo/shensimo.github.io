@@ -122,7 +122,7 @@
         <p class="lead">A shelf of small things built by vibe coding — me and an AI, making
         stuff for fun. Each one lives in its own folder of this repo.</p>
         <ol class="log">
-          <li><span>001</span> <b>Open Wide</b> — this site. A black-and-white pixel face; every tooth is a door to another world. <em>You are inside it.</em></li>
+          <li><span>001</span> <b>Open Wide</b> — this site. A black-and-white pixel ping-pong ball with a face; every tooth is a door to another world. <em>You are inside it.</em></li>
           <li class="soon"><span>002</span> ??? — coming soon.</li>
         </ol>`,
     },
