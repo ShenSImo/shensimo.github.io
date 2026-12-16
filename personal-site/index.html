@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simon Shen — open wide</title>
+  <meta name="description" content="Simon Shen — software engineering student at UC Irvine. A black-and-white pixel face: every tooth is a door to another world.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1 class="sr-only">Simon Shen</h1>
+  <nav id="toothnav" class="skipnav" aria-label="Teeth"></nav>
+  <canvas id="stage" aria-hidden="true"></canvas>
+
+  <section id="world" hidden aria-labelledby="world-title">
+    <button id="back" class="btn" type="button">◀ Back to the mouth</button>
+    <div class="panel">
+      <p class="kicker"></p>
+      <h2 id="world-title" tabindex="-1"></h2>
+      <canvas class="banner" aria-hidden="true"></canvas>
+      <div class="body"></div>
+      <nav class="hop" aria-label="Other teeth"></nav>
+    </div>
+  </section>
+
+  <script src="art.js"></script>
+  <script src="content.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
