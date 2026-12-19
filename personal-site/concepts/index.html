@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2.5D concepts — Open Wide</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/departure-mono/index.css" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: #000; font: 15px/1.6 'Departure Mono', monospace; }
+  header { max-width: 1500px; margin: 32px auto 8px; padding: 0 24px; }
+  h1 { font: 700 32px/1.2 'Pixelify Sans', monospace; margin: 0 0 6px; }
+  .grid { max-width: 1500px; margin: 0 auto; padding: 16px 24px 48px;
+          display: grid; gap: 28px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+  .card { border: 4px solid #000; box-shadow: 8px 8px 0 #000; padding: 16px; }
+  h2 { font: 700 22px/1.2 'Pixelify Sans', monospace; margin: 0 0 12px; }
+  canvas { display: block; width: 100%; aspect-ratio: 4 / 3; image-rendering: pixelated;
+           border: 3px solid #000; cursor: crosshair; touch-action: none; }
+  ul { padding-left: 18px; margin: 12px 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>2.5D — three directions</h1>
+  <p>Move the mouse over each picture. With no mouse, each one sways on its own.</p>
+</header>
+<main class="grid">
+  <section class="card">
+    <h2>A · Parallax layers + thickness</h2>
+    <canvas id="a" width="160" height="120"></canvas>
+    <ul>
+      <li>Wall, table, ball and paddle sit on separate layers that move at different speeds.</li>
+      <li>Title, table and teeth get pixel thickness.</li>
+      <li>Smallest change; the face stays easy to read and click.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <h2>B · Isometric</h2>
+    <canvas id="b" width="160" height="120"></canvas>
+    <ul>
+      <li>The table is drawn at an isometric angle, like a pixel sim game.</li>
+      <li>The mouse turns the table a little; the ball still faces you.</li>
+      <li>Feels like a little world; the whole scene gets redrawn.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <h2>C · Real 3D, rendered as pixels</h2>
+    <canvas id="c" width="160" height="120"></canvas>
+    <ul>
+      <li>A true 3D ball and table, lit and then dithered to black and white.</li>
+      <li>The camera orbits as the mouse moves; the face turns with the ball.</li>
+      <li>Most striking; biggest rewrite, and harder to click small teeth.</li>
+    </ul>
+  </section>
+</main>
+
+<script src="../art.js"></script>
+<script>
+(() => {
+  const { B, W, rect, ell, span, dither, line, text, textWidth } = PX;
+
+  // ---------- shared helpers ----------
+  function fillPoly(c, pts, fill) {
+    c.fillStyle = fill;
+    const ys = pts.map((p) => p[1]);
+    for (let y = Math.floor(Math.min(...ys)); y <= Math.ceil(Math.max(...ys)); y++) {
+      const yc = y + 0.5, xs = [];
+      for (let i = 0; i < pts.length; i++) {
+        const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length];
+        if ((ay <= yc && by > yc) || (by <= yc && ay > yc)) xs.push(ax + ((yc - ay) / (by - ay)) * (bx - ax));
+      }
+      xs.sort((p, q) => p - q);
+      for (let k = 0; k + 1 < xs.length; k += 2) {
+        const a = Math.round(xs[k]), b = Math.round(xs[k + 1]);
+        if (b > a) c.fillRect(a, y, b - a, 1);
+      }
+    }
+  }
+  const outline = (c, pts, fill) => pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; line(c, p[0], p[1], q[0], q[1], fill); });
+
+  // the ball face, flat (used by A and B)
+  function face2D(c, cx, cy, r, lx, ly, thick) {
+    cx = Math.round(cx); cy = Math.round(cy);
+    ell(c, cx, cy, r + 1, r + 1, B); ell(c, cx, cy, r - 1, r - 1, W);
+    ell(c, cx, cy, r - 1, r - 1, dither(c, 8)); ell(c, cx - 1, cy - 1, r - 3, r - 3, W);
+    ell(c, cx - 1, cy - 1, r - 3, r - 3, dither(c, 2)); ell(c, cx - 3, cy - 3, r - 5, r - 5, W);
+    for (let i = -1; i <= 1; i++) rect(c, cx + i * 4 - 1, cy - Math.round(r * 0.74), 2, 2, B);
+    const ey = cy - Math.round(r * 0.28), ex = Math.round(r * 0.38), erx = Math.max(4, Math.round(r * 0.19)), ery = Math.round(erx * 1.25);
+    for (const s of [-1, 1]) {
+      const x = cx + s * ex;
+      rect(c, x - erx + 1, ey - ery - 4, erx * 2 - 2, 2, B);
+      ell(c, x, ey, erx + 1, ery + 1, B); ell(c, x, ey, erx - 1, ery - 1, W);
+      const pw = Math.max(2, Math.round(erx * 0.7));
+      rect(c, Math.round(x - pw / 2 + lx * (erx - pw) * 0.7), Math.round(ey - pw * 0.6 + ly * (ery - pw) * 0.5), pw, Math.round(pw * 1.3), B);
+    }
+    const mcy = cy + Math.round(r * 0.42), mrx = Math.round(r * 0.56), mry = Math.round(r * 0.38);
+    ell(c, cx, mcy, mrx + 1, mry + 1, B);
+    const total = Math.round(mrx * 1.5), tw = Math.floor((total - 4) / 3), x0 = cx - Math.round(total / 2);
+    const th = Math.round(mry * 0.5);
+    for (const top of [true, false]) {
+      const ya = top ? mcy - mry : mcy + mry - Math.round(th * 0.8), yb = top ? ya + th : mcy + mry;
+      for (let k = 0; k < 3; k++) {
+        const ta = x0 + k * (tw + 2) + (top ? 0 : 1), tb = ta + tw - (top ? 0 : 1);
+        for (let y = ya; y < yb; y++) {
+          const s = span(cx, mcy, mrx, mry, y);
+          if (!s) continue;
+          const a = Math.max(ta, s[0] + 1), b = Math.min(tb, s[1] - 1);
+          if (b > a) rect(c, a, y, b - a, 1, W);
+        }
+        if (thick) { // the side of each tooth, seen below/above it
+          const y = top ? yb : ya - 1, s = span(cx, mcy, mrx, mry, y);
+          if (s) { const a = Math.max(ta, s[0] + 1), b = Math.min(tb, s[1] - 1); if (b > a) rect(c, a, y, b - a, 1, dither(c, 6, W)); }
+        }
+      }
+    }
+  }
+
+  // pixel title with extruded depth
+  function title3D(c, dx, dy) {
+    const s = 'SIMON SHEN', x = Math.round((160 - textWidth(s)) / 2), y = 3;
+    rect(c, 0, 0, 160, 14, W); rect(c, 0, 14, 160, 1, B);
+    text(c, s, x + Math.round(dx), y + Math.round(dy), 1, dither(c, 6));
+    text(c, s, x, y, 1, B);
+  }
+
+  // ---------- A: parallax layers + thickness ----------
+  function drawA(c, t, m) {
+    rect(c, 0, 0, 160, 120, W);
+    const off = (f) => [Math.round(-m.x * f), Math.round(-m.y * f * 0.6)];
+    // far: wall with windows, floor
+    let [ox, oy] = off(2);
+    rect(c, 0, 0, 160, 70 + oy, dither(c, 2));
+    for (const wx of [14, 118]) {
+      rect(c, wx + ox, 16 + oy, 28, 24, B); rect(c, wx + 1 + ox, 17 + oy, 26, 22, W);
+      rect(c, wx + 14 + ox, 17 + oy, 1, 22, B); rect(c, wx + 1 + ox, 27 + oy, 26, 1, B);
+    }
+    rect(c, 0, 70 + oy, 160, 1, B); rect(c, 0, 71 + oy, 160, 60, dither(c, 3));
+    // table
+    const [tx, ty] = off(5), tt = 84 + ty;
+    const top = [[34 + tx, tt], [126 + tx, tt], [144 + tx, tt + 15], [16 + tx, tt + 15]];
+    fillPoly(c, top, W); fillPoly(c, top, dither(c, 13)); outline(c, top, W);
+    line(c, 80 + tx, tt, 80 + tx, tt + 15, W);
+    rect(c, 16 + tx, tt + 16, 129, 5, B); rect(c, 16 + tx, tt + 16, 129, 1, dither(c, 8, W));
+    for (const lx of [20, 137]) rect(c, lx + tx, tt + 21, 3, 12, B);
+    // ball (mid layer) + its shadow on the table
+    const hop = Math.max(0, Math.sin(t * 3)) * 7;
+    ell(c, 80 + tx, tt + 4, Math.max(8, 16 - hop), 2, dither(c, 14));
+    const [bx, by] = off(9);
+    face2D(c, 80 + bx, tt + 3 - 22 - hop + by, 22, m.x, m.y, true);
+    // net in front of the ball
+    rect(c, 22 + tx, tt + 4, 116, 5, B); rect(c, 22 + tx, tt + 4, 116, 5, dither(c, 5, W)); rect(c, 21 + tx, tt + 3, 118, 1, W);
+    rect(c, 19 + tx, tt + 1, 2, 9, B); rect(c, 139 + tx, tt + 1, 2, 9, B);
+    // near: a big paddle and some dust
+    const [fx, fy] = off(15);
+    ell(c, 14 + fx, 110 + fy, 17, 13, B); ell(c, 14 + fx, 110 + fy, 15, 11, W); ell(c, 14 + fx, 110 + fy, 13, 9, B);
+    rect(c, 29 + fx, 113 + fy, 14, 5, B); rect(c, 30 + fx, 114 + fy, 12, 3, W);
+    for (let i = 0; i < 6; i++) rect(c, ((i * 37 + 11) % 160) + Math.round(-m.x * 20), ((i * 23 + 30) % 80) + Math.round(-m.y * 10), 1, 1, B);
+    title3D(c, m.x * 0.8 + 0.6, 0.8);
+  }
+
+  // ---------- B: isometric ----------
+  function drawB(c, t, m) {
+    rect(c, 0, 0, 160, 120, W);
+    rect(c, 0, 0, 160, 120, dither(c, 1));
+    const a = (45 + m.x * 14) * Math.PI / 180, tilt = 0.5 + m.y * 0.08;
+    const P = (x, z, h = 0) => {
+      const dx = x - 32, dz = z - 18;
+      const rx = dx * Math.cos(a) - dz * Math.sin(a), rz = dx * Math.sin(a) + dz * Math.cos(a);
+      return [80 + rx * 1.05, 78 + rz * tilt * 1.05 - h];
+    };
+    const top = [P(0, 0), P(64, 0), P(64, 36), P(0, 36)];
+    // floor shadow + legs + thickness (stack the top face downward)
+    fillPoly(c, top.map(([x, y]) => [x + 3, y + 16]), dither(c, 6));
+    for (const [x, z] of [[4, 4], [60, 4], [60, 32], [4, 32]]) { const [px, py] = P(x, z); rect(c, Math.round(px) - 1, Math.round(py), 2, 14, B); }
+    for (let d = 5; d >= 1; d--) fillPoly(c, top.map(([x, y]) => [x, y + d]), d === 5 ? B : dither(c, 13));
+    fillPoly(c, top, W); fillPoly(c, top, dither(c, 10)); outline(c, top, W);
+    const mid = [P(32, 0), P(32, 36)]; line(c, ...mid[0], ...mid[1], W);
+    // paddle lying on the table
+    const [ppx, ppy] = P(12, 28);
+    ell(c, ppx, ppy, 7, 4, W); ell(c, ppx, ppy, 6, 3, B);
+    line(c, ppx + 6, ppy + 1, ppx + 12, ppy + 4, W);
+    // ball + shadow
+    const hop = Math.max(0, Math.sin(t * 3)) * 9;
+    const [sx, sy] = P(44, 18);
+    ell(c, sx, sy, Math.max(7, 13 - hop * 0.5), Math.max(3, 6 - hop * 0.2), dither(c, 14));
+    // net across the middle (z axis at x = 32 is the centre line; the net runs along z at x = 32)
+    const net = [P(32, -2, 0), P(32, 38, 0), P(32, 38, 7), P(32, -2, 7)];
+    // draw net before the ball if the ball is in front of it on screen
+    const ballFront = sy > P(32, 18)[1];
+    const drawNet = () => { fillPoly(c, net, B); fillPoly(c, net, dither(c, 6, W)); line(c, ...net[3], ...net[2], W); };
+    if (ballFront) drawNet();
+    face2D(c, sx, sy - 18 - hop, 18, m.x, m.y, true);
+    if (!ballFront) drawNet();
+    title3D(c, 0.7, 0.7);
+  }
+
+  // ---------- C: real 3D, ray traced at 160x120 and dithered ----------
+  const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+  const norm = (v) => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; };
+  const dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+  const cross = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+  const LIGHT = norm([-0.5, 0.9, 0.7]);
+  const TX = 2.3, TZ = 3.6, BALL_Z = 1.3;
+  const EYES = [norm([-0.36, 0.28, 0.89]), norm([0.36, 0.28, 0.89])];
+
+  function sphereHit(o, d, cy) {
+    const oc = [o[0], o[1] - cy, o[2] - BALL_Z];
+    const b = dot(oc, d), cc = dot(oc, oc) - 1, disc = b * b - cc;
+    if (disc < 0) return -1;
+    const t = -b - Math.sqrt(disc);
+    return t > 1e-3 ? t : -1;
+  }
+
+  function ballShade(n, d) {
+    if (-dot(n, d) < 0.3) return 0;                             // silhouette outline
+    let L = 0.55 + 0.5 * Math.max(0, dot(n, LIGHT));
+    const u = Math.atan2(n[0], n[2]), v = Math.asin(n[1]);
+    if (n[2] > 0) {
+      for (const e of EYES) {
+        const k = dot(n, e);
+        if (k > Math.cos(0.26)) {
+          if (dot(n, norm([e[0], e[1] - 0.07, e[2]])) > Math.cos(0.11)) return 0; // pupil
+          return k > Math.cos(0.2) ? 1 : 0;                     // white of the eye / rim
+        }
+      }
+      if (Math.abs(v - 0.8) < 0.05 && [-0.17, 0, 0.17].some((s) => Math.abs(u - s) < 0.05)) return 0; // ★★★ stamp
+      const mu = u / 0.62, mv = (v + 0.36) / 0.34;
+      if (mu * mu + mv * mv < 1) {
+        const inTop = mv > 0.2, inBot = mv < -0.45;
+        if ((inTop || inBot) && Math.abs(u) < 0.42) {
+          const f = ((u + 0.42) / 0.28) % 1;
+          if (f > 0.1 && f < 0.92) return Math.max(0.85, L);    // tooth
+        }
+        return 0;                                               // inside of the mouth
+      }
+      if (Math.abs(v - 0.62) < 0.045 && Math.abs(Math.abs(u) - 0.4) < 0.16) return 0; // eyebrows
+    }
+    return L;
+  }
+
+  function drawC(c, t, m) {
+    const Wd = 160, Hd = 120, img = c.createImageData(Wd, Hd), px = img.data;
+    const hop = Math.max(0, Math.sin(t * 3)) * 0.35, cy = 1 + hop;
+    const yaw = m.x * 0.55, pitch = 0.3 - m.y * 0.15, dist = 6.4;
+    const tgt = [0, 0.75, BALL_Z * 0.6];
+    const o = [tgt[0] + dist * Math.sin(yaw) * Math.cos(pitch), tgt[1] + dist * Math.sin(pitch), tgt[2] + dist * Math.cos(yaw) * Math.cos(pitch)];
+    const f = norm([tgt[0] - o[0], tgt[1] - o[1], tgt[2] - o[2]]), r = norm(cross(f, [0, 1, 0])), u = cross(r, f);
+    const tan = 0.42, asp = Wd / Hd;
+    for (let j = 0; j < Hd; j++) for (let i = 0; i < Wd; i++) {
+      const sx = ((i + 0.5) / Wd * 2 - 1) * tan * asp, sy = (1 - (j + 0.5) / Hd * 2) * tan;
+      const d = norm([f[0] + r[0] * sx + u[0] * sy, f[1] + r[1] * sx + u[1] * sy, f[2] + r[2] * sx + u[2] * sy]);
+      let best = Infinity, L = 0.97;
+      // ball
+      const ts = sphereHit(o, d, cy);
+      if (ts > 0) { best = ts; const p = [o[0] + d[0] * ts, o[1] + d[1] * ts, o[2] + d[2] * ts]; L = ballShade([p[0], p[1] - cy, p[2] - BALL_Z], d); }
+      // net: plane z = 0, 0 < y < 0.45
+      if (d[2] !== 0) {
+        const tn = -o[2] / d[2];
+        if (tn > 0 && tn < best) {
+          const x = o[0] + d[0] * tn, y = o[1] + d[1] * tn;
+          if (Math.abs(x) < TX + 0.15 && y > 0 && y < 0.45) {
+            const tape = y > 0.39, mesh = (x * 9 % 1 + 1) % 1 < 0.22 || (y * 9 % 1) < 0.22;
+            if (tape || mesh) { best = tn; L = tape ? 1 : 0.15; }
+          }
+        }
+      }
+      // table top y = 0, and the floor y = -1.6
+      if (d[1] < 0) {
+        const tt = -o[1] / d[1];
+        if (tt > 0 && tt < best) {
+          const x = o[0] + d[0] * tt, z = o[2] + d[2] * tt;
+          if (Math.abs(x) < TX && Math.abs(z) < TZ) {
+            best = tt;
+            const edge = TX - Math.abs(x) < 0.07 || TZ - Math.abs(z) < 0.07 || Math.abs(x) < 0.035;
+            L = edge ? 1 : 0.5;
+            const pd = Math.hypot(x - 1.4, z - 2.5);
+            if (pd < 0.42) L = 0.05; else if (pd < 0.5) L = 1;
+            else if (z > 2.42 && z < 2.58 && x > 1.85 && x < 2.2) L = 0.95;
+            const sh = sphereHit([x, 0, z], LIGHT, cy);
+            if (sh > 0 && !edge) L *= 0.35;
+          }
+        }
+        if (best === Infinity) {
+          const tf = (-1.6 - o[1]) / d[1];
+          const x = o[0] + d[0] * tf, z = o[2] + d[2] * tf;
+          L = 0.92;
+          if (Math.abs(x) < TX + 0.4 && Math.abs(z) < TZ + 0.4) L = 0.7;           // table's shadow on the floor
+          if (Math.abs(Math.abs(x) - 2) < 0.08 && Math.abs(Math.abs(z) - 3.2) < 0.08) L = 0;
+        }
+      }
+      // the table's front edge (thickness)
+      if (d[2] > 0 || d[2] < 0) {
+        const tf = (TZ - o[2]) / d[2];
+        if (tf > 0 && tf < best) {
+          const x = o[0] + d[0] * tf, y = o[1] + d[1] * tf;
+          if (Math.abs(x) < TX && y < 0 && y > -0.16) { best = tf; L = 0.12; }
+        }
+      }
+      const on = L > (BAYER[j & 3][i & 3] + 0.5) / 16 ? 255 : 0, k = (j * Wd + i) * 4;
+      px[k] = px[k + 1] = px[k + 2] = on; px[k + 3] = 255;
+    }
+    c.putImageData(img, 0, 0);
+    title3D(c, 0.7, 0.7);
+  }
+
+  // ---------- run all three ----------
+  const panels = [['a', drawA], ['b', drawB], ['c', drawC]].map(([id, draw]) => {
+    const cv = document.getElementById(id), p = { cv, c: cv.getContext('2d'), draw, aim: null, m: { x: 0, y: 0 } };
+    cv.addEventListener('pointermove', (e) => {
+      const b = cv.getBoundingClientRect();
+      p.aim = { x: ((e.clientX - b.left) / b.width) * 2 - 1, y: ((e.clientY - b.top) / b.height) * 2 - 1 };
+    });
+    cv.addEventListener('pointerleave', () => { p.aim = null; });
+    return p;
+  });
+  function frame(now) {
+    const t = now / 1000;
+    for (const p of panels) {
+      const aim = p.aim || { x: Math.sin(t * 0.7) * 0.8, y: Math.sin(t * 0.45) * 0.5 };
+      p.m.x += (aim.x - p.m.x) * 0.12; p.m.y += (aim.y - p.m.y) * 0.12;
+      p.draw(p.c, t, p.m);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
