@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第三课 · 赔率与胜率 — 德州扑克学院</title>
+  <meta name="description" content="德州扑克的数学：outs 怎么数、2/4 法则、底池赔率、胜率计算器（精确枚举和蒙特卡洛模拟），附“该不该跟”小测验。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..900;1,9..144,400..700&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/lesson.css">
+  <link rel="stylesheet" href="css/odds.css">
+</head>
+<body class="lesson">
+  <header class="topbar">
+    <a class="btn" href="index.html#menu">← 菜单</a>
+    <p class="crumb"><span class="suit red">♦</span><b>03</b> 赔率与胜率 <em>ODDS &amp; EQUITY</em></p>
+    <div class="prog" title="已读章节">
+      <div class="prog-track"><i id="progBar"></i></div>
+      <span id="progTxt">0 / 5</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="toc" aria-label="本课目录">
+      <ol id="toc">
+        <li><a href="#outs"><b>1</b>数 Outs</a></li>
+        <li><a href="#rule"><b>2</b>2/4 法则</a></li>
+        <li><a href="#potodds"><b>3</b>底池赔率</a></li>
+        <li><a href="#equity"><b>4</b>胜率计算器</a></li>
+        <li><a href="#quiz"><b>5</b>该不该跟？</a></li>
+      </ol>
+    </nav>
+
+    <main>
+      <section class="hero">
+        <p class="kicker">LESSON 03 · ODDS &amp; EQUITY</p>
+        <h1>每一次跟注，<br>都是一道数学题</h1>
+        <p class="lead">扑克不是猜谁运气好，而是比较两个数字：<strong>你赢的概率</strong>，和<strong>这个跟注要求你至少有多大概率赢</strong>。前者叫胜率，后者来自底池赔率。这一课教你在牌桌上几秒钟算出它们。</p>
+        <ul class="hero-tags">
+          <li>Outs</li><li>2/4 法则</li><li>底池赔率</li><li>胜率 Equity</li>
+        </ul>
+      </section>
+
+      <!-- 1 -->
+      <section class="ch" id="outs" data-ch="1">
+        <header class="ch-head">
+          <span class="ch-no">01</span>
+          <div><p class="ch-en">COUNTING OUTS</p><h2>数 Outs：哪些牌能救你</h2></div>
+        </header>
+        <p>当你暂时落后，<strong>能让你反超的那些牌就叫 outs</strong>。比如你有四张红桃，一副牌里还剩 9 张红桃，那你就有 9 个 outs。</p>
+        <p>下面每个例子都摊开了对手的牌（现实中看不到，这里是为了学习）。下方是你看不到的 45 张牌，<strong>金色的就是下一张发出来能让你领先的牌</strong>——是程序逐张试出来的。</p>
+
+        <div class="presets" id="outsPresets" role="tablist" aria-label="例子"></div>
+        <div class="felt-panel felt-tex">
+          <div class="versus tight">
+            <div class="player"><span class="row-lbl">你</span><div class="cards" id="outsHero"></div><p class="p-res" id="outsHeroRes"></p></div>
+            <div class="player"><span class="row-lbl">对手</span><div class="cards" id="outsVil"></div><p class="p-res" id="outsVilRes"></p></div>
+          </div>
+          <div class="seat-row"><span class="row-lbl">翻牌<em>FLOP</em></span><div class="cards" id="outsBoard"></div></div>
+          <p class="panel-result" id="outsResult"></p>
+        </div>
+        <div class="outs-grid" id="outsGrid" aria-label="还没发出的牌"></div>
+
+        <div class="note wide">
+          <p class="note-t">常见听牌的 outs</p>
+          <table class="mini-table">
+            <tr><td>同花听牌（四张同花）</td><td><b>9</b></td></tr>
+            <tr><td>两头顺听牌（如 9-8 在 7-6 上）</td><td><b>8</b></td></tr>
+            <tr><td>卡顺听牌（中间缺一张）</td><td><b>4</b></td></tr>
+            <tr><td>两张高牌，配对就领先</td><td><b>6</b></td></tr>
+            <tr><td>同花听牌 + 两头顺听牌</td><td><b>15</b></td></tr>
+            <tr><td>口袋对子等暗三</td><td><b>2</b></td></tr>
+          </table>
+          <p class="small">小心“脏 outs”：有些牌让你成牌，却同时让对手成更大的牌，比如它给了对手葫芦。真正数 outs 时要把它们扣掉。</p>
+        </div>
+      </section>
+
+      <!-- 2 -->
+      <section class="ch" id="rule" data-ch="2">
+        <header class="ch-head">
+          <span class="ch-no">02</span>
+          <div><p class="ch-en">THE RULE OF 2 AND 4</p><h2>2/4 法则：心算中牌概率</h2></div>
+        </header>
+        <p>知道了 outs，怎么换算成概率？牌桌上没时间按计算器，于是有了这个口诀：</p>
+        <div class="duo">
+          <div class="note"><p class="note-t">翻牌圈，还要看两张牌</p><p class="big">outs × <b>4</b> ≈ 中牌概率 %</p></div>
+          <div class="note"><p class="note-t">转牌圈，只剩一张牌</p><p class="big">outs × <b>2</b> ≈ 中牌概率 %</p></div>
+        </div>
+        <p>拖动滑块，对比口诀和精确值。outs 多了以后“×4”会高估，这时用 <strong>outs × 4 − (outs − 8)</strong> 修正。</p>
+
+        <div class="rule-box">
+          <div class="rule-ctl">
+            <label for="ruleOuts">outs：<b id="ruleOutsV">9</b></label>
+            <input type="range" id="ruleOuts" min="1" max="20" value="9">
+          </div>
+          <div class="rule-nums" id="ruleNums"></div>
+          <svg class="rule-chart" id="ruleChart" viewBox="0 0 640 300" role="img" aria-label="outs 与中牌概率的关系"></svg>
+          <div class="legend">
+            <span><i class="l-exact"></i>精确：翻牌到河牌</span>
+            <span><i class="l-rule"></i>口诀 ×4</span>
+            <span><i class="l-exact2"></i>精确：转牌到河牌</span>
+            <span><i class="l-rule2"></i>口诀 ×2</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section class="ch" id="potodds" data-ch="3">
+        <header class="ch-head">
+          <span class="ch-no">03</span>
+          <div><p class="ch-en">POT ODDS</p><h2>底池赔率：这个注值不值得跟</h2></div>
+        </header>
+        <p>对手下注后，你要付出<strong>跟注的钱</strong>，去争夺<strong>跟注后的整个底池</strong>。两者的比例，就是你至少需要的胜率：</p>
+        <p class="formula">需要的胜率 = 跟注额 ÷ (底池 + 对手下注 + 你的跟注)</p>
+        <p>只要你的胜率高于这个数字，长期来看跟注就赚钱。调整下面的数字试试。</p>
+
+        <div class="po">
+          <div class="po-ctl">
+            <div class="ctl">
+              <label for="poPot">下注前底池 <b id="poPotV">100</b></label>
+              <input type="range" id="poPot" min="10" max="300" step="10" value="100">
+            </div>
+            <div class="ctl">
+              <span class="ctl-lbl">对手下注</span>
+              <div class="chips-row" id="poBet" role="radiogroup" aria-label="对手下注大小"></div>
+            </div>
+            <div class="ctl">
+              <span class="ctl-lbl">你的听牌</span>
+              <div class="chips-row" id="poDraw" role="radiogroup" aria-label="你的听牌"></div>
+            </div>
+            <div class="ctl">
+              <span class="ctl-lbl">现在是</span>
+              <div class="chips-row" id="poStreet" role="radiogroup" aria-label="街">
+                <button type="button" class="chipbtn on" data-v="2">翻牌圈（对手全下，看两张）</button>
+                <button type="button" class="chipbtn" data-v="1">转牌圈（看一张）</button>
+              </div>
+            </div>
+          </div>
+          <div class="po-out felt-tex">
+            <div class="pot-stack" id="poStack"></div>
+            <div class="meter" id="poMeter">
+              <div class="meter-bar"><i id="poEq"></i><span class="meter-need" id="poNeed"></span></div>
+              <div class="meter-lbls"><span id="poEqL"></span><span id="poNeedL"></span></div>
+            </div>
+            <p class="verdict" id="poVerdict"></p>
+          </div>
+        </div>
+
+        <div class="note wide">
+          <p class="note-t">背下这张表就够用了</p>
+          <table class="mini-table cols">
+            <tr><th>对手下注</th><th>你得到的赔率</th><th>需要的胜率</th></tr>
+            <tr><td>1/3 底池</td><td>4 : 1</td><td><b>20%</b></td></tr>
+            <tr><td>1/2 底池</td><td>3 : 1</td><td><b>25%</b></td></tr>
+            <tr><td>2/3 底池</td><td>2.5 : 1</td><td><b>28.6%</b></td></tr>
+            <tr><td>满池</td><td>2 : 1</td><td><b>33.3%</b></td></tr>
+            <tr><td>2 倍底池</td><td>1.5 : 1</td><td><b>40%</b></td></tr>
+          </table>
+          <p class="small">隐含赔率：如果你中牌后还能从对手那里多赢一些，实际可以接受稍差一点的底池赔率；反过来，如果中了也可能输更多（反向隐含赔率），就要更谨慎。</p>
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section class="ch" id="equity" data-ch="4">
+        <header class="ch-head">
+          <span class="ch-no">04</span>
+          <div><p class="ch-en">EQUITY CALCULATOR</p><h2>胜率计算器：两手牌，谁更可能赢</h2></div>
+        </header>
+        <p><strong>胜率（equity）</strong>是这手牌发完之后你赢的比例。有公共牌时，程序把剩下所有可能的发牌<strong>一个不漏地枚举</strong>；翻牌前可能性有 170 多万种，就用<strong>蒙特卡洛模拟</strong>——随机发几万次，看结果收敛到哪里。第四课「算法」会讲它们是怎么实现的。</p>
+
+        <div class="presets" id="eqPresets" aria-label="经典对局"></div>
+        <div class="eq felt-tex">
+          <div class="eq-hands">
+            <div class="eq-side" data-side="hero">
+              <span class="row-lbl">你</span>
+              <div class="slots" data-group="hero"></div>
+              <p class="eq-made" id="eqHeroMade"></p>
+            </div>
+            <div class="eq-mid">
+              <span class="row-lbl">公共牌<em>BOARD</em></span>
+              <div class="slots" data-group="board"></div>
+            </div>
+            <div class="eq-side" data-side="vil">
+              <span class="row-lbl">对手</span>
+              <div class="slots" data-group="vil"></div>
+              <p class="eq-made" id="eqVilMade"></p>
+            </div>
+          </div>
+          <div class="eq-bars">
+            <div class="eq-bar"><i class="hero" id="eqHeroBar"></i><i class="tie" id="eqTieBar"></i><i class="vil" id="eqVilBar"></i></div>
+            <div class="eq-nums"><span id="eqHeroN"></span><span id="eqTieN"></span><span id="eqVilN"></span></div>
+            <p class="eq-method" id="eqMethod"></p>
+          </div>
+          <div class="panel-actions">
+            <button class="btn" id="eqRandom" type="button">随机两手牌</button>
+            <button class="btn" id="eqClearBoard" type="button">清空公共牌</button>
+            <button class="btn" id="eqClear" type="button">全部清空</button>
+          </div>
+        </div>
+        <p class="pick-tip" id="eqTip">点上面的空位选中它，再从下面挑一张牌；点已经放了牌的位置可以拿掉它。</p>
+        <div class="lab-grid eq-grid" id="eqGrid" role="group" aria-label="选牌"></div>
+      </section>
+
+      <!-- 5 -->
+      <section class="ch" id="quiz" data-ch="5">
+        <header class="ch-head">
+          <span class="ch-no">05</span>
+          <div><p class="ch-en">CALL OR FOLD</p><h2>小测验：该不该跟？</h2></div>
+        </header>
+        <p>对手全下，你手里是一个听牌。用 2/4 法则估胜率，和底池赔率比一比，然后做决定。答案用的是精确概率。</p>
+
+        <div class="tabs"><div class="score" id="score"></div></div>
+        <div class="quiz felt-tex" id="cq">
+          <div class="cq-scene">
+            <div class="cq-cards">
+              <div class="seat-row"><span class="row-lbl">公共牌<em>BOARD</em></span><div class="cards" id="cqBoard"></div></div>
+              <div class="seat-row"><span class="row-lbl">你的底牌<em>HOLE</em></span><div class="cards" id="cqHole"></div></div>
+            </div>
+            <dl class="cq-facts" id="cqFacts"></dl>
+          </div>
+          <div class="answers">
+            <button class="btn" data-a="call" type="button">跟注</button>
+            <button class="btn" data-a="fold" type="button">弃牌</button>
+          </div>
+          <p class="panel-result" id="cqResult" aria-live="polite"></p>
+          <div class="panel-actions"><button class="btn gold" id="cqNext" type="button" hidden>下一题 →</button></div>
+        </div>
+      </section>
+
+      <footer class="next">
+        <p class="kicker">NEXT</p>
+        <p class="next-t">下一课：<b>♣ 算法</b>——牌力评估器和蒙特卡洛模拟是怎么写的？<span>即将开放</span></p>
+        <a class="btn gold" href="index.html#menu">回到菜单</a>
+      </footer>
+    </main>
+  </div>
+
+  <script src="js/cards.js"></script>
+  <script src="js/eval.js"></script>
+  <script src="js/equity.js"></script>
+  <script src="js/lesson.js"></script>
+  <script src="js/odds.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>德州扑克学院 · Hold'em Academy</title>
+  <meta name="description" content="一个可以互动的德州扑克教学站：基础规则、牌型、位置、赔率与算法，学完就上桌实战。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..900;1,9..144,400..700&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/home.css">
+</head>
+<body class="home">
+  <div class="room" aria-hidden="true">
+    <div class="lamp"></div>
+  </div>
+
+  <header class="brand">
+    <p class="kicker">HOLD'EM ACADEMY</p>
+    <h1>德州扑克<span>学院</span></h1>
+    <p class="lede">规则、赔率、算法，<br>在一张牌桌上，一步一步学会。</p>
+  </header>
+
+  <!-- the 2.5D table: a CSS 3D scene. Everything inside is decoration; the wrapper is the button. -->
+  <div class="viewport">
+    <div class="scaler" id="scaler">
+      <div class="table" id="table" role="button" tabindex="0" aria-label="点击牌桌，打开课程菜单">
+        <div class="t-floor" aria-hidden="true"></div>
+        <div class="t-edge" aria-hidden="true"></div>
+        <div class="t-rail" aria-hidden="true"></div>
+        <div class="t-felt felt-tex" aria-hidden="true">
+          <div class="t-line"></div>
+          <p class="t-print">HOLD'EM <span>·</span> ACADEMY</p>
+        </div>
+        <div class="t-items" id="items" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="hint" id="hint"><span class="hint-chip"></span>点击牌桌，开始学习</p>
+
+  <!-- menu: dealt onto the table after the camera moves overhead -->
+  <section class="menu" id="menu" aria-labelledby="menu-title" hidden>
+    <button class="btn back" id="back" type="button">← 回到牌桌</button>
+    <div class="menu-head">
+      <p class="kicker">CHOOSE A TABLE</p>
+      <h2 id="menu-title">选一张牌，开始这一课</h2>
+    </div>
+    <nav class="deal" id="deal" aria-label="课程"></nav>
+    <p class="menu-foot">♠ 基础知识、♦ 赔率与胜率已开放，其余陆续上线 · 按 Esc 返回</p>
+  </section>
+
+  <script src="js/cards.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第一课 · 基础知识 — 德州扑克学院</title>
+  <meta name="description" content="德州扑克基础：游戏目标、十种牌型和出现概率、一手牌的流程、位置、下注动作，附可互动的牌型实验室和小测验。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..900;1,9..144,400..700&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/lesson.css">
+</head>
+<body class="lesson">
+  <header class="topbar">
+    <a class="btn" href="index.html#menu">← 菜单</a>
+    <p class="crumb"><span class="suit">♠</span><b>01</b> 基础知识 <em>BASICS</em></p>
+    <div class="prog" title="已读章节">
+      <div class="prog-track"><i id="progBar"></i></div>
+      <span id="progTxt">0 / 6</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="toc" aria-label="本课目录">
+      <ol id="toc">
+        <li><a href="#goal"><b>1</b>游戏目标</a></li>
+        <li><a href="#hands"><b>2</b>牌型大小</a></li>
+        <li><a href="#flow"><b>3</b>一手牌的流程</a></li>
+        <li><a href="#position"><b>4</b>位置</a></li>
+        <li><a href="#actions"><b>5</b>下注动作</a></li>
+        <li><a href="#quiz"><b>6</b>小测验</a></li>
+      </ol>
+    </nav>
+
+    <main>
+      <section class="hero">
+        <p class="kicker">LESSON 01 · BASICS</p>
+        <h1>坐上牌桌之前，<br>你需要知道的一切</h1>
+        <p class="lead">德州扑克（Texas Hold'em）规则只要几分钟就能学会，却要很久才能打好。这一课把规则拆成六小节，每一节都有可以动手试的牌桌。读完大约 20 分钟。</p>
+        <ul class="hero-tags">
+          <li>2 张底牌</li><li>5 张公共牌</li><li>4 轮下注</li><li>10 种牌型</li>
+        </ul>
+      </section>
+
+      <!-- 1 -->
+      <section class="ch" id="goal" data-ch="1">
+        <header class="ch-head">
+          <span class="ch-no">01</span>
+          <div><p class="ch-en">THE GOAL</p><h2>游戏目标：七张里挑最好的五张</h2></div>
+        </header>
+        <p>每位玩家会拿到 <strong>2 张底牌</strong>（hole cards），只有自己能看。桌子中间会陆续翻开 <strong>5 张公共牌</strong>（board），所有人共用。</p>
+        <p>最后，每个人从自己的 2 张底牌加 5 张公共牌——一共 7 张里，<strong>任选 5 张</strong>组成最大的牌。底牌可以用 2 张、1 张，甚至一张都不用。</p>
+
+        <div class="felt-panel felt-tex" id="goalDemo">
+          <div class="seat-row">
+            <span class="row-lbl">公共牌<em>BOARD</em></span>
+            <div class="cards" id="goalBoard"></div>
+          </div>
+          <div class="seat-row">
+            <span class="row-lbl">你的底牌<em>HOLE</em></span>
+            <div class="cards" id="goalHole"></div>
+          </div>
+          <p class="panel-result" id="goalResult" aria-live="polite"></p>
+          <div class="panel-actions">
+            <button class="btn gold" id="goalShow" type="button">高亮最佳 5 张</button>
+            <button class="btn" id="goalDeal" type="button">随机发一手 ↻</button>
+          </div>
+        </div>
+
+        <div class="duo">
+          <div class="note">
+            <p class="note-t">赢下底池的方法 ①</p>
+            <p><strong>摊牌</strong>（showdown）：下注结束还有两人以上，大家亮牌，牌最大的人拿走底池。</p>
+          </div>
+          <div class="note">
+            <p class="note-t">赢下底池的方法 ②</p>
+            <p><strong>让所有人弃牌</strong>：你下注后其他人都不跟，你不用亮牌直接赢。很多底池是这样赢的——这就是“诈唬”存在的原因。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2 -->
+      <section class="ch" id="hands" data-ch="2">
+        <header class="ch-head">
+          <span class="ch-no">02</span>
+          <div><p class="ch-en">HAND RANKINGS</p><h2>牌型大小：从大到小十种</h2></div>
+        </header>
+        <p>点开每一行看规则细节。右边是<strong>打到河牌、拿到 7 张牌时，最终组成这种牌型的概率</strong>——越罕见的牌型越大。</p>
+
+        <ol class="ranks" id="ranks"></ol>
+
+        <div class="rules">
+          <p class="note-t">四条容易搞错的规则</p>
+          <ul>
+            <li><b>花色不分大小。</b>♠ ♥ ♦ ♣ 一样大，两手牌完全一样就平分底池。</li>
+            <li><b>永远只比 5 张。</b>第 6、7 张牌不参与比较，哪怕它更大。</li>
+            <li><b>A 可以两头用。</b>A-K-Q-J-10 是最大的顺子，A-2-3-4-5 是最小的顺子，但 Q-K-A-2-3 不算顺子。</li>
+            <li><b>踢脚（kicker）决胜。</b>牌型相同时，按顺序比较剩下的牌，例如一对 K 带 A 赢一对 K 带 Q。</li>
+          </ul>
+        </div>
+
+        <div class="lab" id="lab">
+          <div class="lab-head">
+            <div>
+              <p class="note-t">牌型实验室</p>
+              <p class="lab-sub">点牌选出 5–7 张，看看它们能组成的最大牌型。</p>
+            </div>
+            <div class="lab-btns">
+              <button class="btn" id="labRandom" type="button">随机 7 张</button>
+              <button class="btn" id="labClear" type="button">清空</button>
+            </div>
+          </div>
+          <div class="lab-grid" id="labGrid" role="group" aria-label="52 张牌"></div>
+          <div class="lab-out felt-tex">
+            <div class="cards" id="labPicked"></div>
+            <p class="panel-result" id="labResult" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section class="ch" id="flow" data-ch="3">
+        <header class="ch-head">
+          <span class="ch-no">03</span>
+          <div><p class="ch-en">HOW A HAND PLAYS</p><h2>一手牌的流程：四轮下注</h2></div>
+        </header>
+        <p>一手牌分成四条“街”（street）：翻牌前、翻牌、转牌、河牌，每条街都有一轮下注。下面是一手真实节奏的 6 人桌牌局，按“下一步”一街一街看下去。</p>
+
+        <div class="flow">
+          <ol class="flow-steps" id="flowSteps"></ol>
+          <div class="mini felt-tex" id="flowTable"></div>
+          <div class="flow-text">
+            <p class="flow-street" id="flowStreet"></p>
+            <p id="flowBody"></p>
+            <ul class="flow-log" id="flowLog"></ul>
+            <div class="panel-actions">
+              <button class="btn" id="flowPrev" type="button">← 上一步</button>
+              <button class="btn gold" id="flowNext" type="button">下一步 →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section class="ch" id="position" data-ch="4">
+        <header class="ch-head">
+          <span class="ch-no">04</span>
+          <div><p class="ch-en">POSITION</p><h2>位置：谁先说话，谁就吃亏</h2></div>
+        </header>
+        <p>每手牌结束后，<strong>庄位按钮（D）顺时针移动一格</strong>，所以每个人轮流坐每个位置。位置决定行动顺序：<strong>越晚行动，你看到的信息越多</strong>，这是德州扑克里最重要的优势之一。</p>
+
+        <div class="pos">
+          <div class="mini felt-tex" id="posTable"></div>
+          <div class="pos-side">
+            <div class="pos-card" id="posCard" aria-live="polite"></div>
+            <div class="panel-actions">
+              <button class="btn" id="posMove" type="button">移动庄位 ↻</button>
+              <button class="btn" id="posPre" type="button">翻牌前顺序</button>
+              <button class="btn" id="posPost" type="button">翻牌后顺序</button>
+            </div>
+            <p class="pos-tip">点桌上的座位看说明。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 -->
+      <section class="ch" id="actions" data-ch="5">
+        <header class="ch-head">
+          <span class="ch-no">05</span>
+          <div><p class="ch-en">ACTIONS</p><h2>下注动作：轮到你时能做什么</h2></div>
+        </header>
+        <p>能做什么，取决于这一轮<strong>前面有没有人下注</strong>。切换下面的情况，看哪些动作可用。</p>
+
+        <div class="scenario" role="radiogroup" aria-label="情况">
+          <button class="seg on" type="button" role="radio" aria-checked="true" data-sc="none">前面没人下注</button>
+          <button class="seg" type="button" role="radio" aria-checked="false" data-sc="bet">前面有人下注</button>
+        </div>
+        <div class="acts" id="acts"></div>
+        <p class="scenario-note" id="scNote"></p>
+
+        <div class="note wide">
+          <p class="note-t">无限注（No-Limit）的加注规则</p>
+          <p>加注时，<strong>加的幅度至少要和上一次下注或加注一样大</strong>。比如大盲 2，有人加到 6（多加了 4），你再加注至少要到 10。上限是你面前的全部筹码——这就是“无限注”。</p>
+        </div>
+
+        <p class="note-t gloss-t">术语速查</p>
+        <dl class="gloss">
+          <div><dt>底池 <em>Pot</em></dt><dd>这一手所有人放进去的筹码，赢家拿走。</dd></div>
+          <div><dt>盲注 <em>Blinds</em></dt><dd>发牌前小盲、大盲被迫投入的钱，让每手牌都有东西可争。</dd></div>
+          <div><dt>踢脚 <em>Kicker</em></dt><dd>不构成牌型、但在平手时用来比大小的牌。</dd></div>
+          <div><dt>听牌 <em>Draw</em></dt><dd>还差一张就成顺子或同花的牌，例如四张同花。</dd></div>
+          <div><dt>坚果牌 <em>Nuts</em></dt><dd>在当前公共牌下，可能的最大牌。</dd></div>
+          <div><dt>边池 <em>Side pot</em></dt><dd>有人全下后，其他人继续下注形成的另一个底池，全下的人赢不到它。</dd></div>
+          <div><dt>口袋对子 <em>Pocket pair</em></dt><dd>两张底牌是一对，比如 8♠8♥。</dd></div>
+          <div><dt>同花色 / 不同花 <em>suited / offsuit</em></dt><dd>两张底牌是否同一花色，写作 AKs / AKo。</dd></div>
+        </dl>
+      </section>
+
+      <!-- 6 -->
+      <section class="ch" id="quiz" data-ch="6">
+        <header class="ch-head">
+          <span class="ch-no">06</span>
+          <div><p class="ch-en">PRACTICE</p><h2>小测验：练出一眼看牌的本事</h2></div>
+        </header>
+        <p>题目随机生成，可以一直刷。连对次数会记在这台电脑上。</p>
+
+        <div class="tabs" role="tablist">
+          <button class="tab on" role="tab" aria-selected="true" data-tab="win" type="button">谁赢了？</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="name" type="button">认牌型</button>
+          <div class="score" id="score"></div>
+        </div>
+
+        <div class="quiz felt-tex" id="quizWin">
+          <div class="seat-row"><span class="row-lbl">公共牌<em>BOARD</em></span><div class="cards" id="qwBoard"></div></div>
+          <div class="versus">
+            <div class="player" id="qwA"><span class="row-lbl">玩家 A</span><div class="cards" id="qwAc"></div><p class="p-res"></p></div>
+            <div class="player" id="qwB"><span class="row-lbl">玩家 B</span><div class="cards" id="qwBc"></div><p class="p-res"></p></div>
+          </div>
+          <div class="answers" id="qwAns">
+            <button class="btn" data-a="A" type="button">A 赢</button>
+            <button class="btn" data-a="split" type="button">平分</button>
+            <button class="btn" data-a="B" type="button">B 赢</button>
+          </div>
+          <p class="panel-result" id="qwResult" aria-live="polite"></p>
+          <div class="panel-actions"><button class="btn gold" id="qwNext" type="button" hidden>下一题 →</button></div>
+        </div>
+
+        <div class="quiz felt-tex" id="quizName" hidden>
+          <div class="seat-row"><span class="row-lbl">公共牌<em>BOARD</em></span><div class="cards" id="qnBoard"></div></div>
+          <div class="seat-row"><span class="row-lbl">你的底牌<em>HOLE</em></span><div class="cards" id="qnHole"></div></div>
+          <p class="q-ask">你能组成的最大牌型是？</p>
+          <div class="answers grid" id="qnAns"></div>
+          <p class="panel-result" id="qnResult" aria-live="polite"></p>
+          <div class="panel-actions"><button class="btn gold" id="qnNext" type="button" hidden>下一题 →</button></div>
+        </div>
+      </section>
+
+      <footer class="next">
+        <p class="kicker">NEXT</p>
+        <p class="next-t">下一课：<b>♦ 赔率与胜率</b>——听牌能中几次？这个注该不该跟？</p>
+        <a class="btn gold" href="odds.html">进入下一课 →</a>
+        <a class="btn" href="index.html#menu">回到菜单</a>
+      </footer>
+    </main>
+  </div>
+
+  <script src="js/cards.js"></script>
+  <script src="js/eval.js"></script>
+  <script src="js/lesson.js"></script>
+  <script src="js/basics.js"></script>
+</body>
+</html>
