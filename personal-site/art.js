@@ -150,6 +150,15 @@ window.PX = (() => {
     big: i % 7 === 0,
   }));
 
+  let projectTotal;
+  function projectCount() {
+    if (projectTotal === undefined) {
+      const html = (window.WORLDS || []).find((w) => w.id === 'projects')?.html || '';
+      projectTotal = (html.match(/<article/g) || []).length || 1;
+    }
+    return projectTotal;
+  }
+
   function floppy(c, x, y, n) {
     rect(c, x, y, 16, 16, B);
     rect(c, x + 3, y + 1, 10, 6, W);
@@ -193,11 +202,17 @@ window.PX = (() => {
 
     projects(c, t) {
       clear(c);
-      text(c, '5 SAVE FILES', center('5 SAVE FILES'), 6);
+      // One floppy per project card in content.js, so the count stays right as projects are added.
+      const n = projectCount();
+      const label = `${n} SAVE FILE${n === 1 ? '' : 'S'}`;
+      text(c, label, center(label), 6);
       rect(c, 8, 42, 144, 2, B);
       rect(c, 8, 44, 144, 5, dither(c, 4));
-      const lift = ((t * 1.5) | 0) % 5;
-      for (let i = 0; i < 5; i++) floppy(c, 18 + i * 27, 26 - (i === lift ? 4 : 0), i + 1);
+      const shown = Math.min(n, 7);                       // 7 disks fill the 144 px shelf
+      const gap = Math.min(11, Math.floor((144 - shown * 16) / (shown + 1)));
+      const x0 = 8 + Math.round((144 - shown * 16 - (shown - 1) * gap) / 2);
+      const lift = ((t * 1.5) | 0) % shown;
+      for (let i = 0; i < shown; i++) floppy(c, x0 + i * (16 + gap), 26 - (i === lift ? 4 : 0), i + 1);
     },
 
     skills(c, t) {

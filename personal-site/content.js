@@ -2,12 +2,14 @@
 // Order matters: worlds 1-3 are the upper teeth (left → right), 4-6 the lower teeth.
 
 (() => {
+  // A project can have one link (link + linkText) or several (links: [{ href, text }]).
+  const links = (p) => p.links ?? (p.link ? [{ href: p.link, text: p.linkText }] : []);
   const project = (p) => `
     <article class="card">
       <h3>${p.title}</h3>
       <p class="meta">${p.sub} · ${p.date}</p>
       <ul>${p.bullets.map((b) => `<li>${b}</li>`).join('')}</ul>
-      ${p.link ? `<p class="more"><a href="${p.link}" target="_blank" rel="noopener">${p.linkText} ↗</a></p>` : ''}
+      ${links(p).length ? `<p class="more">${links(p).map((l) => `<a href="${l.href}" target="_blank" rel="noopener">${l.text} ↗</a>`).join(' · ')}</p>` : ''}
     </article>`;
 
   const slots = (label, items) => `
@@ -35,6 +37,21 @@
       label: 'PROJECTS',
       title: 'Save files',
       html: [
+        {
+          title: 'StoryVerse — Explore a Fictional Universe',
+          sub: 'Personal project · React, TypeScript, Claude Code',
+          date: 'Dec 2026',
+          bullets: [
+            'Built an interactive explorer for <i>JoJo’s Bizarre Adventure</i> Part 3: a pan-and-zoom 2.5D world map, character profiles, a Stand explorer and a timeline, all cross-linked.',
+            'Drew the relationship graph with my own force-directed layout (no graph library); every record is labelled canon, derived or illustrative.',
+            'Added an English / 中文 switch that translates the interface and all story data.',
+            '52 automated tests (Vitest); each push tests, builds and deploys to GitHub Pages with GitHub Actions.',
+          ],
+          links: [
+            { href: 'https://shensimo.github.io/storyverse/', text: 'Live demo' },
+            { href: 'https://github.com/ShenSImo/storyverse', text: 'Code on GitHub' },
+          ],
+        },
         {
           title: 'AI Agent for Internship Applications',
           sub: 'Personal project · Claude Code, Node.js',
