@@ -140,7 +140,8 @@
         stuff for fun. Each one lives in its own folder of this repo.</p>
         <ol class="log">
           <li><span>001</span> <b>Open Wide</b> — this site. A black-and-white pixel ping-pong ball with a face; every tooth is a door to another world. <em>You are inside it.</em></li>
-          <li class="soon"><span>002</span> ??? — coming soon.</li>
+          <li><span>002</span> <b><a href="../holdem/" target="_blank" rel="noopener">Hold'em Academy</a></b> — an interactive Texas Hold'em school on a 2.5D poker table: the basics, then odds and equity with a live win-rate calculator.</li>
+          <li class="soon"><span>003</span> ??? — coming soon.</li>
         </ol>`,
     },
     {
