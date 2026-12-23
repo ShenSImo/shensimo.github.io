@@ -141,7 +141,8 @@
         <ol class="log">
           <li><span>001</span> <b>Open Wide</b> — this site. A black-and-white pixel ping-pong ball with a face; every tooth is a door to another world. <em>You are inside it.</em></li>
           <li><span>002</span> <b><a href="../holdem/" target="_blank" rel="noopener">Hold'em Academy</a></b> — an interactive Texas Hold'em school on a 2.5D poker table: the basics, then odds and equity with a live win-rate calculator.</li>
-          <li class="soon"><span>003</span> ??? — coming soon.</li>
+          <li><span>003</span> <b><a href="https://shensimo.github.io/storyverse/" target="_blank" rel="noopener">StoryVerse</a></b> — step inside a fictional universe: a 2.5D world map, character profiles, a relationship graph and a timeline, in English or 中文.</li>
+          <li class="soon"><span>004</span> ??? — coming soon.</li>
         </ol>`,
     },
     {
